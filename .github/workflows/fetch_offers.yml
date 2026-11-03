@@ -17,14 +17,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
-      - run: python scripts/fetch_offers.py
+      - run: python scripts/fetch_offers_adzuna.py
         env:
-          FRANCETRAVAIL_CLIENT_ID: ${{ secrets.FRANCETRAVAIL_CLIENT_ID }}
-          FRANCETRAVAIL_CLIENT_SECRET: ${{ secrets.FRANCETRAVAIL_CLIENT_SECRET }}
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
       - name: Commit updated offers
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/offers/raw_offers.json
+          git add data/offers/adzuna_offers.json
           git commit -m "Fetch latest offers [automated]" || echo "Nothing to commit"
           git push
