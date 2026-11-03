@@ -25,8 +25,10 @@ TOKEN_URL = "https://entreprise.francetravail.fr/connexion/oauth2/access_token?r
 SEARCH_URL = "https://api.francetravail.io/partenaire/offresdemploi/v2/offres/search"
 REFERENTIEL_CONTRATS_URL = "https://api.francetravail.io/partenaire/offresdemploi/v2/referentiel/typesContrats"
 
-CLIENT_ID = os.environ["FRANCETRAVAIL_CLIENT_ID"]
-CLIENT_SECRET = os.environ["FRANCETRAVAIL_CLIENT_SECRET"]
+# .strip(): a secret pasted into GitHub with a trailing newline or space is
+# sent as-is and the token endpoint rejects it with "invalid_client".
+CLIENT_ID = os.environ["FRANCETRAVAIL_CLIENT_ID"].strip()
+CLIENT_SECRET = os.environ["FRANCETRAVAIL_CLIENT_SECRET"].strip()
 SCOPE = "api_offresdemploiv2 o2dsoffre"
 
 # Edit this to your own search. Two defaults worth calling out:
@@ -70,6 +72,26 @@ def get_access_token(retries=4, backoff=5):
             print(f"  token request attempt {attempt}/{retries} failed: {e}")
             if hasattr(e, "response") and e.response is not None:
                 print(f"  response body: {e.response.text[:500]}")
+                # 400 auth errors are deterministic: retrying the same
+                # credentials or scope cannot succeed, so fail fast with a
+                # pointer to what to fix instead of burning 4 attempts.
+                try:
+                    error_code = e.response.json().get("error")
+                except ValueError:
+                    error_code = None
+                if error_code == "invalid_client":
+                    raise RuntimeError(
+                        "France Travail rejected the client id/secret (invalid_client). "
+                        "Re-copy both values from your app on francetravail.io into the "
+                        "GitHub secrets FRANCETRAVAIL_CLIENT_ID / FRANCETRAVAIL_CLIENT_SECRET."
+                    ) from e
+                if error_code == "invalid_scope":
+                    raise RuntimeError(
+                        f"France Travail refused the scope '{SCOPE}' (invalid_scope). "
+                        "Your app is not (or no longer) subscribed to Offres d'emploi v2 -- "
+                        "access to that API became restricted in Oct 2026; request it via "
+                        "francetravail.io/contact."
+                    ) from e
             if attempt < retries:
                 time.sleep(backoff * attempt)
     raise RuntimeError(f"Could not obtain access token after {retries} attempts") from last_error
