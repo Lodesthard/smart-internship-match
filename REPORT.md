@@ -247,7 +247,38 @@ candidatures.
 
 **Exécutions réelles et ce qu'elles ont détecté :**
 
-{{MONITOR_RUNS}}
+Les contrôles de flux ont été évalués sur les 6 collectes réelles de
+l'historique : les 5 premières rejouées le 24 novembre depuis git (chaque
+instantané est l'état exact du flux ce jour-là), la 6ᵉ par le workflow
+lui-même sur GitHub Actions (exécution manuelle du 24 novembre, 22h22 UTC).
+Les suivantes se feront automatiquement chaque lundi.
+
+| Collecte | Offres | Nouvelles | Titres pertinents | Nouvelles cibles | Résultat |
+|---|---|---|---|---|---|
+| 03/11 14:10 | 138 | — | 83 % | 22 | OK |
+| 03/11 14:11 | 138 | 0 | 83 % | 0 | **FEED_STALE, NO_NEW_TARGETS** |
+| 09/11 16:57 | 116 | 70 | 78 % | 16 | OK |
+| 16/11 16:35 | 116 | 92 | 85 % | 19 | OK |
+| 23/11 18:50 | 89 | 50 | 81 % | 10 | OK |
+| 24/11 22:22 (Actions) | 94 | 17 | 80 % | 4 | OK |
+
+**Ce qu'ils ont détecté.** La seule alerte vient du 3 novembre : deux
+lancements manuels du workflow à 2 minutes d'écart ont produit deux
+instantanés identiques (0 offre nouvelle). Ce n'est pas une panne de la source
+mais un doublon de collecte de ma part, et le contrôle l'a vu. Effet de bord
+que je garde : avec `FEED_STALE`, une collecte relancée trop tôt est
+signalée au lieu d'être comptée comme une semaine normale.
+
+**Ce qu'ils montrent sans alerter.** Le volume baisse (138 → 89 offres en
+trois semaines) tout en restant au-dessus du seuil de 30 ; la pertinence reste
+stable autour de 80 %. Le passage de 50 offres nouvelles (23/11) à 17 (24/11)
+est attendu pour un écart d'un jour, et c'est exactement pourquoi le
+workflow est hebdomadaire.
+
+**Suivi des candidatures.** `FOLLOW_UP_DUE` et `OFF_TARGET` tournent en local
+sur `data/tracker/applications.csv`, vide à ce jour : 0 candidature envoyée,
+donc aucune alerte. Ils ont été testés sur le tableau vide (sortie :
+« 0 envoyées, 0 réponses, alertes : aucune »).
 
 ## 8. Confidentialité (CM6)
 
