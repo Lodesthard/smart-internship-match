@@ -160,12 +160,28 @@ def main():
     outcomes = outcome_checks()
     if outcomes is None:
         print(f"{TRACKER_PATH} absent -- outcome checks skipped (normal on a GitHub runner).")
-        return
-    with open(OUTCOMES_OUT, "w", encoding="utf-8") as f:
-        json.dump(outcomes, f, indent=2, ensure_ascii=False)
-    print(f"Outcomes: {outcomes['n_sent']} envoyées, {outcomes['n_answered']} réponses, "
-          f"alertes: {[a['code'] for a in outcomes['alerts']] or 'aucune'}")
-    print(f"Wrote {OUTCOMES_OUT} (aggregates only)")
+    else:
+        with open(OUTCOMES_OUT, "w", encoding="utf-8") as f:
+            json.dump(outcomes, f, indent=2, ensure_ascii=False)
+        print(f"Outcomes: {outcomes['n_sent']} envoyées, {outcomes['n_answered']} réponses, "
+              f"alertes: {[a['code'] for a in outcomes['alerts']] or 'aucune'}")
+        print(f"Wrote {OUTCOMES_OUT} (aggregates only)")
+    write_dashboard_bundle()
+
+def write_dashboard_bundle():
+    # The repo is private (Step 5's privacy choice), so there is no Pages site:
+    # the dashboard is opened from disk, where browsers block fetch() on
+    # file:// URLs. A <script>-loaded JS file is not blocked, so the three JSON
+    # files are also bundled into one, which dashboard.html reads first.
+    bundle = {}
+    for key, path in (("matches", MATCHES_PATH), ("monitoring", MONITORING_OUT), ("outcomes", OUTCOMES_OUT)):
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                bundle[key] = json.load(f)
+    out = os.path.join(REPO_ROOT, "docs", "data", "dashboard_data.js")
+    with open(out, "w", encoding="utf-8") as f:
+        f.write("window.DASHBOARD_DATA = " + json.dumps(bundle, ensure_ascii=False) + ";\n")
+    print(f"Wrote {out}")
 
 if __name__ == "__main__":
     main()

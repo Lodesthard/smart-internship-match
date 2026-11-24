@@ -79,6 +79,19 @@ ALIASES = {
     "data science": "data bi",
     "business intelligence": "data bi",
     "bi": "data bi",
+    "data": "data bi",
+    "donnees": "data bi",
+    "analyse de donnees": "data bi",
+    "cloud": "infrastructure cloud",
+    "devops": "infrastructure cloud",
+    "reseaux": "infrastructure cloud",
+    "reseau": "infrastructure cloud",
+    "cybersecurity": "cybersecurite",
+    "securite informatique": "cybersecurite",
+    "c": "c c++ c#",
+    "c++": "c c++ c#",
+    "c#": "c c++ c#",
+    "phyton": "python",
 }
 
 # Title keyword table: (regex on the normalized title, canonical tag).
@@ -87,7 +100,7 @@ ALIASES = {
 # my_skills.csv. An unmatched domain tag is a real gap ("I have nothing to
 # show in cybersecurity"), which is exactly what top_skill_gaps should say.
 TITLE_TAGS = [
-    (r"\bpython\b", "Python"),
+    (r"\b(python|phyton)\b", "Python"),   # "PHYTON" is a real title typo in the 2026-11-23 feed
     (r"\bsql\b", "SQL"),
     (r"\bpower ?bi\b", "Power BI"),
     (r"\bjava\b(?! ?script)", "Java"),
@@ -95,13 +108,15 @@ TITLE_TAGS = [
     (r"\b(c\+\+|c#|\.net)", "C / C++ / C#"),
     (r"\b(data|donnees|big data|bi|business intelligence|reporting|tableaux? de bord|dashboard)\b", "Data / BI"),
     (r"\b(developpe(ur|ment)|software|logiciel(le)?s?|full ?stack|back ?end|front ?end|web|applicati(f|on|ons))\b", "Développement logiciel"),
-    (r"\b(ia|ai|intelligence artificielle|machine learning|deep learning|llm|ia generative|vision)\b", "IA / Machine learning"),
+    (r"\b(ia|ai|intelligence artificielle|artificial intelligence|machine learning|deep learning|llm|ia generative|vision)\b", "IA / Machine learning"),
     (r"\b(cyber|cybersecurite|securite informatique|soc|pentest)\b", "Cybersécurité"),
     (r"\b(reseaux?|cloud|devops|infrastructures?|systemes? et reseaux|admin(istrateur)? systemes?|sysadmin)\b", "Infrastructure / Cloud"),
     (r"\b(embarque(e|s)?|firmware|fpga|electronique|robotique)\b", "Systèmes embarqués"),
     (r"\b(tests?|testeur|ivvq|qa|recette|validation)\b", "Test / Qualité logiciel"),
+    (r"\b(ci ?cd|integration continue)\b", "GitHub Actions"),   # CI/CD -> the profile row holding that evidence
+    (r"\b(docker|kubernetes|conteneurisation|conteneurs?)\b", "Conteneurs (Docker)"),
     (r"\b(ingenierie|ingenieur) (des )?systemes?\b", "Ingénierie système"),
-    (r"\b(informatique|it|si|systemes? d.information|numerique|digital(e)?)\b", "Informatique"),
+    (r"\b(informatiques?|it|si|systemes? d.information|numeriques?|digital(e|es)?|digitalisation)\b", "Informatique"),
 ]
 
 def normalize(skill):
@@ -127,6 +142,10 @@ def load_profile(path=PROFILE_PATH):
 
 def score_offer(profile, required_skills, title=""):
     by_norm = {normalize(name): name for name in profile}
+    # Gaps are shown under one canonical spelling (the title-table tag when
+    # there is one), so "cybersécurité" from the LLM and "Cybersécurité" from a
+    # title are counted as the same gap in top_skill_gaps.
+    canonical = {normalize(tag): tag for _, tag in TITLE_TAGS}
 
     # required: canonical (normalized) key -> display name; explicit skills
     # first so their original spelling wins, then title tags not already there.
@@ -150,7 +169,7 @@ def score_offer(profile, required_skills, title=""):
             matched.append(name)
             weighted += profile[name]["level"] / 5
         else:
-            gaps.append(display)
+            gaps.append(canonical.get(k, display))
 
     n = len(required)
     if explicit_keys:
@@ -199,6 +218,8 @@ def build_output(results, profile):
         "n_offers_with_compensation": n_with_comp,
         "n_extraction_errors": sum(1 for r in results if r.get("extraction_error")),
         "n_offers_with_explicit_skills": sum(1 for r in results if r.get("n_explicit_skills")),
+        "n_listings": sum(1 + len(r.get("duplicate_ids", [])) for r in results),
+        "n_duplicates_collapsed": sum(len(r.get("duplicate_ids", [])) for r in results),
         "attribution": "Jobs by Adzuna (https://www.adzuna.fr)",
     }
 
@@ -211,6 +232,35 @@ def main():
     for offer in data["offers"]:
         m = score_offer(profile, offer["required_skills"], offer.get("title", ""))
         results.append({**offer, **m})
+
+    # Adzuna lists one posting once per city (MBDA's "Exploitation de données
+    # de flux" appeared 4 times on 2026-11-23). Counted separately they inflate
+    # "offres cibles" and crowd the top of the ranking, so collapse on
+    # normalized title + company, keeping every location and id.
+    def dedupe_key(r):
+        # normalize() already turned ":" and "()" into spaces. Strip the
+        # "Stage :" prefixes and "(Stage)" suffix Adzuna adds inconsistently,
+        # drop legal suffixes ("THALES" vs "THALES SA"), then keep consonants
+        # only: some listings arrive with accented letters deleted
+        # ("Dveloppement" next to "Développement"), and vowels are where that
+        # damage lands.
+        t = re.sub(r"^((offre de )?stage\s+)+", "", normalize(r["title"]))
+        t = re.sub(r"(\s+stage)+$", "", t)
+        c = re.sub(r"\s+(sa|sas|inc|group|groupe)$", "", normalize(r.get("company") or ""))
+        squash = lambda s: re.sub(r"[^bcdfghjklmnpqrstvwxz0-9]+", "", s)
+        return (squash(t), squash(c))
+    collapsed = {}
+    for r in sorted(results, key=lambda r: (-r["score"], -r["n_explicit_skills"])):
+        k = dedupe_key(r)
+        if k in collapsed:
+            keep = collapsed[k]
+            keep["duplicate_ids"].append(r["id"])
+            if r.get("location") and r["location"] not in keep["locations"]:
+                keep["locations"].append(r["location"])
+        else:
+            collapsed[k] = {**r, "duplicate_ids": [], "locations": [r["location"]] if r.get("location") else []}
+    print(f"Collapsed {len(results) - len(collapsed)} duplicate listings ({len(results)} -> {len(collapsed)} offers)")
+    results = list(collapsed.values())
 
     results.sort(key=lambda r: r["score"], reverse=True)
     for r in results:

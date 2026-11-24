@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Internship Match — tableau de bord</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="data/dashboard_data.js"></script>
 <style>
   :root {
     color-scheme: light;
@@ -211,17 +212,20 @@ function renderOffers(offers) {
     <td class="num"><span class="scorebar"><i style="width:${Math.min(100, o.score / 0.8 * 100)}%"></i></span>${fmt(o.score)}</td>
     <td class="num">${pct(o.coverage)}</td>
     <td>${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.title)}</a>` : esc(o.title)}<br><span class="basis">${esc(o.company || "entreprise non indiquée")}${o.is_apprenticeship ? " · alternance" : ""}${o.date_posted ? " · " + o.date_posted.slice(0, 10) : ""}</span></td>
-    <td>${esc(o.location || "—")}</td>
+    <td>${esc((o.locations && o.locations.length ? o.locations : [o.location || "—"]).slice(0, 3).join(" · "))}${o.locations && o.locations.length > 3 ? ` <span class="basis">+${o.locations.length - 3}</span>` : ""}</td>
     <td>${o.matched.map(s => `<span class="chip m">${esc(s)}</span>`).join("")}${o.gaps.map(s => `<span class="chip g">${esc(s)}</span>`).join("")}</td>
     <td class="basis">${basisLabel[o.evidence_basis] || "—"}</td>
   </tr>`).join("") || `<tr><td colspan="7" class="empty">Aucune offre ne passe ces filtres.</td></tr>`;
 }
 
-Promise.all([
+// Opened from disk (private repo, no Pages): data comes from the bundle that
+// monitor.py writes. Served over HTTP: fall back to fetching the JSON files.
+const B = window.DASHBOARD_DATA;
+(B && B.matches ? Promise.resolve([B.matches, B.monitoring || null, B.outcomes || null]) : Promise.all([
   fetch("data/matches.json").then(r => r.json()),
   fetch("data/monitoring.json").then(r => r.json()).catch(() => null),
   fetch("data/outcomes.json").then(r => r.ok ? r.json() : null).catch(() => null),
-]).then(([m, mon, out]) => {
+])).then(([m, mon, out]) => {
   const offers = m.offers;
   const n = m.n_offers;
   const targets = offers.filter(o => o.score >= HIGH);
@@ -232,7 +236,7 @@ Promise.all([
 
   // 1. search effectiveness
   document.getElementById("tiles-search").innerHTML =
-    tile("Offres analysées", n, "stages « informatique », 14 derniers jours") +
+    tile("Offres distinctes", n, `${m.n_listings ?? n} annonces, doublons multi-villes fusionnés`) +
     tile("Offres cibles", targets.length, `score ≥ ${fmt(HIGH)} · ${pct(targets.length / n)} du total`) +
     tile("Meilleur score", fmt(offers[0]?.score), esc(offers[0]?.title?.slice(0, 48) || "")) +
     tile("Compétence à travailler", esc(m.top_skill_gaps[0]?.skill || "—"), m.top_skill_gaps[0] ? `manque dans ${m.top_skill_gaps[0].count} offres` : "");
@@ -267,6 +271,7 @@ Promise.all([
     tile("Extraits avec compétence nommée", pct(withSkills / n), `${withSkills}/${n} — l'extrait Adzuna fait 500 caractères`) +
     tile("Erreurs d'extraction LLM", m.n_extraction_errors ?? 0, "appels Ollama échoués ou JSON invalide") +
     tile("Titres pertinents (informatique)", latest ? pct(latest.relevance_rate) : "—", latest ? `${latest.n_it_relevant}/${latest.n_offers} à la dernière collecte` : "") +
+    tile("Annonces en double", m.n_duplicates_collapsed ?? 0, `sur ${m.n_listings ?? n} — même offre publiée par ville`) +
     tile("Rémunération mentionnée", m.n_offers_with_compensation, `sur ${n} offres — trop peu pour un graphique`);
 
   if (mon) {
@@ -282,7 +287,7 @@ Promise.all([
       ] },
       options: baseOptions({ interaction: { mode: "index", intersect: false },
         plugins: { ...baseOptions().plugins, legend: { display: true, position: "top", align: "start",
-          labels: { usePointStyle: true, boxWidth: 8, color: css("--text-secondary") } } } }),
+          labels: { usePointStyle: true, pointStyle: "circle", boxWidth: 6, boxHeight: 6, color: css("--text-secondary") } } } }),
     });
     document.getElementById("alerts").innerHTML = snaps.slice().reverse().map(s => {
       const head = `<b>${s.fetched_at.slice(0, 16).replace("T", " ")}</b> · ${s.n_offers} offres, ${s.n_new ?? "—"} nouvelles, ${s.n_new_high_match} nouvelles cibles`;

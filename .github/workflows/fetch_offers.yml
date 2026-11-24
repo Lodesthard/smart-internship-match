@@ -41,6 +41,6 @@ jobs:
             cat monitor.log
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          git add docs/data/monitoring.json
+          git add docs/data/monitoring.json docs/data/dashboard_data.js
           git commit -m "Update monitoring [automated]" || echo "Nothing to commit"
           git push
