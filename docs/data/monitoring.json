@@ -1,0 +1,99 @@
+{
+  "generated_at": "2026-11-24T21:43:30Z",
+  "thresholds": {
+    "min_offers": 30,
+    "min_relevance": 0.6,
+    "high_match": 0.4,
+    "follow_up_days": 10
+  },
+  "snapshots": [
+    {
+      "commit": "93421d6",
+      "fetched_at": "2026-11-03T14:10:01Z",
+      "n_offers": 138,
+      "n_new": null,
+      "n_it_relevant": 106,
+      "relevance_rate": 0.768,
+      "n_new_high_match": 21,
+      "new_high_match_titles": [
+        "Stage - Développement outils Informatique, Bases de données et Bureautique - H/F",
+        "Stage Informatique : Data Enginner F/H",
+        "STAGE – Ingénieur informatique quantique | Traitement de données spatiales – F/H",
+        "STAGE – Ingénieure / Ingénieur en Informatique et Data Science",
+        "Stage - Informatique / Data Scientist- F/H (Stage)"
+      ],
+      "alerts": []
+    },
+    {
+      "commit": "b5fbe31",
+      "fetched_at": "2026-11-03T14:11:43Z",
+      "n_offers": 138,
+      "n_new": 0,
+      "n_it_relevant": 106,
+      "relevance_rate": 0.768,
+      "n_new_high_match": 0,
+      "new_high_match_titles": [],
+      "alerts": [
+        {
+          "code": "FEED_STALE",
+          "msg": "aucune offre nouvelle depuis la collecte précédente"
+        },
+        {
+          "code": "NO_NEW_TARGETS",
+          "msg": "aucune nouvelle offre avec un score titre >= 0.4"
+        }
+      ]
+    },
+    {
+      "commit": "1b7cf25",
+      "fetched_at": "2026-11-09T16:57:16Z",
+      "n_offers": 116,
+      "n_new": 70,
+      "n_it_relevant": 87,
+      "relevance_rate": 0.75,
+      "n_new_high_match": 16,
+      "new_high_match_titles": [
+        "Stage - Informatique / Data Scientist- F/H (Stage)",
+        "STAGE – Ingénieur informatique quantique | Traitement de données spatiales – F/H",
+        "Stage – Informatique / Data Scientist– F/H",
+        "STAGE – INGÉNIEUR INFORMATIQUE INDUSTRIELLE DATA H/F",
+        "stage 6 mois informatique et données clinique"
+      ],
+      "alerts": []
+    },
+    {
+      "commit": "e275711",
+      "fetched_at": "2026-11-16T16:35:11Z",
+      "n_offers": 116,
+      "n_new": 92,
+      "n_it_relevant": 95,
+      "relevance_rate": 0.819,
+      "n_new_high_match": 15,
+      "new_high_match_titles": [
+        "Stage : Stage – Développement et Amélioration de Projets Informatique & Power BI (H/F) Ingénieur·e Informati F/H",
+        "Stage - Dveloppement et Amlioration de Projets Informatique & Power BI (H/F) Ingnieure Informati F/H",
+        "Stage - Ingénieur(e) d'étude développeur - Liaison de données tactiques - Logiciel d’extraction de trames LDT - Défense & Sécurité - Aix en Provence",
+        "Stage - Ingénieur(e) d'étude développeur - Liaison de données tactiques - Passerelle d'interconnexion de simulateurs - Défense & Sécurité - Aix en Provence",
+        "Stage Informatique : Data Enginner F/H"
+      ],
+      "alerts": []
+    },
+    {
+      "commit": "a3e06df",
+      "fetched_at": "2026-11-23T18:50:14Z",
+      "n_offers": 89,
+      "n_new": 50,
+      "n_it_relevant": 68,
+      "relevance_rate": 0.764,
+      "n_new_high_match": 9,
+      "new_high_match_titles": [
+        "Stage Informatique : Exploitation de données de flux Supply Chain F/H",
+        "Stage Informatique : Exploitation de données de flux Supply Chain F/H",
+        "Stage Informatique : Exploitation de données de flux Supply Chain F/H",
+        "Stage Informatique : Exploitation de données de flux Supply Chain F/H",
+        "Stage (Bac3/5) Informatique Industrielle - Dveloppement d'une Solution de Monitoring de Systmes Logiciels Industriels (Rf R0000402614 - 16-2026)"
+      ],
+      "alerts": []
+    }
+  ]
+}

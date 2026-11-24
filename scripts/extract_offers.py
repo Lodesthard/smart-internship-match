@@ -51,30 +51,66 @@ def main():
     with open(MERGED_PATH, encoding="utf-8") as f:
         merged = json.load(f)
 
+    # Cache: the weekly fetch keeps a 14-day window, so consecutive snapshots
+    # overlap. An offer already extracted from the same description text is
+    # reused instead of paying another ~20-30s Ollama call for an identical answer.
+    cache = {}
+    if os.path.exists(STRUCTURED_PATH):
+        with open(STRUCTURED_PATH, encoding="utf-8") as f:
+            for o in json.load(f).get("offers", []):
+                if not o.get("extraction_error"):
+                    cache[o["id"]] = o
+
     structured = []
-    for offer in merged["offers"]:
-        print(f"Extracting offer {offer['id']} ({offer['source']}): {offer['title']}...")
-        extracted = call_ollama(PROMPT_TEMPLATE.format(text=offer.get("description", "")))
+    n_cached = n_errors = 0
+    for i, offer in enumerate(merged["offers"], 1):
+        description = offer.get("description", "")
+        cached = cache.get(offer["id"])
+        error = None
+        if cached and cached.get("description_chars", len(description)) == len(description):
+            extracted = cached
+            n_cached += 1
+            print(f"[{i}/{len(merged['offers'])}] cached   {offer['id']}: {offer['title']}")
+        else:
+            print(f"[{i}/{len(merged['offers'])}] extract  {offer['id']} ({offer['source']}): {offer['title']}...")
+            try:
+                extracted = call_ollama(PROMPT_TEMPLATE.format(text=description))
+                if not isinstance(extracted, dict):
+                    raise ValueError(f"model returned {type(extracted).__name__}, not a JSON object")
+            except Exception as e:
+                # One bad offer must not throw away the whole run: record the
+                # failure so it shows up as a pipeline-health KPI instead.
+                error = str(e)[:200]
+                extracted = {}
+                n_errors += 1
+                print(f"    extraction failed: {error}")
         structured.append({
             "id": offer["id"],
             "source": offer["source"],
             "title": offer["title"],
             "company": offer.get("company"),
             "location": offer.get("location"),
+            "url": offer.get("url"),
+            "date_posted": offer.get("date_posted"),
+            "attribution": offer.get("attribution"),
             "is_apprenticeship": offer.get("is_apprenticeship", False),
             "accessible_disability": offer.get("accessible_disability", False),
             "publishable": offer.get("publishable", False),
-            "required_skills": extracted.get("required_skills", []),
-            "responsibilities": extracted.get("responsibilities", []),
+            "description_chars": len(description),
+            "required_skills": extracted.get("required_skills") or [],
+            "responsibilities": extracted.get("responsibilities") or [],
             "experience_required": extracted.get("experience_required"),
             "compensation_mentioned": extracted.get("compensation_mentioned"),
+            "extraction_error": error,
         })
 
     os.makedirs(os.path.dirname(STRUCTURED_PATH), exist_ok=True)
     with open(STRUCTURED_PATH, "w", encoding="utf-8") as f:
         json.dump({"generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                   "model": MODEL, "n_cached": n_cached, "n_errors": n_errors,
                    "offers": structured}, f, indent=2, ensure_ascii=False)
-    print(f"Wrote {STRUCTURED_PATH} ({len(structured)} offers) -- gitignored, local only")
+    print(f"Wrote {STRUCTURED_PATH} ({len(structured)} offers, {n_cached} from cache, "
+          f"{n_errors} extraction errors) -- gitignored, local only")
 
 if __name__ == "__main__":
     main()

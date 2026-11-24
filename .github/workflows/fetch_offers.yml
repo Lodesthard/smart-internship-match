@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # monitor.py reads every past snapshot from git history
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -27,4 +29,18 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/offers/adzuna_offers.json
           git commit -m "Fetch latest offers [automated]" || echo "Nothing to commit"
+      # Monitoring runs after the commit so the new snapshot is part of the
+      # history it checks. Feed checks only: the application tracker is
+      # local and gitignored, so outcome checks run on my machine.
+      - name: Monitoring checks
+        run: |
+          python scripts/monitor.py | tee monitor.log
+          {
+            echo "### Monitoring"
+            echo '```'
+            cat monitor.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          git add docs/data/monitoring.json
+          git commit -m "Update monitoring [automated]" || echo "Nothing to commit"
           git push

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Internship Match — tableau de bord</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f4f3f0;
+    --surface-1: #fcfcfb;
+    --border: #e4e2dc;
+    --grid: #ebe9e4;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #77756f;
+    --series-1: #2a78d6;
+    --series-2: #eb6834;
+    --track: #e9e7e1;
+    --good: #0ca30c;
+    --warning: #fab219;
+    --critical: #d03b3b;
+    --link: #1c5cab;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface-0: #111110;
+      --surface-1: #1a1a19;
+      --border: #2e2e2b;
+      --grid: #2a2a28;
+      --text-primary: #f0efec;
+      --text-secondary: #c3c2b7;
+      --text-muted: #9b9a91;
+      --series-1: #3987e5;
+      --series-2: #d95926;
+      --track: #2e2e2b;
+      --link: #86b6ef;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface-0); color: var(--text-primary);
+         font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
+  header h1 { font-size: 22px; margin: 0 0 4px; font-weight: 650; }
+  header p { margin: 0; color: var(--text-secondary); }
+  .meta { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
+  h2 { font-size: 15px; margin: 34px 0 4px; font-weight: 650; }
+  h2 + .why { margin: 0 0 12px; color: var(--text-secondary); font-size: 13px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .tile .label { font-size: 12.5px; color: var(--text-secondary); }
+  .tile .value { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .tile .sub { font-size: 12px; color: var(--text-muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .card h3 { font-size: 13.5px; margin: 0 0 2px; font-weight: 600; }
+  .card .why { font-size: 12.5px; color: var(--text-muted); margin: 0 0 10px; }
+  .chart { position: relative; height: 260px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 0 0 10px;
+              font-size: 13px; color: var(--text-secondary); }
+  .controls select, .controls input { font: inherit; color: var(--text-primary); background: var(--surface-1);
+              border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-weight: 600; color: var(--text-secondary); font-size: 12px;
+       border-bottom: 1px solid var(--border); padding: 6px 8px; white-space: nowrap; }
+  td { border-bottom: 1px solid var(--grid); padding: 7px 8px; vertical-align: top; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .scorebar { display: inline-block; width: 60px; height: 6px; background: var(--track); border-radius: 3px;
+              vertical-align: middle; margin-right: 6px; overflow: hidden; }
+  .scorebar i { display: block; height: 100%; background: var(--series-1); border-radius: 3px; }
+  .chip { display: inline-block; font-size: 11.5px; border-radius: 4px; padding: 0 5px; margin: 1px 2px 1px 0;
+          border: 1px solid var(--border); color: var(--text-secondary); }
+  .chip.m::before { content: "✓ "; color: var(--good); }
+  .chip.g::before { content: "✗ "; color: var(--critical); }
+  .basis { font-size: 11.5px; color: var(--text-muted); }
+  a { color: var(--link); }
+  .tablewrap { max-height: 560px; overflow: auto; }
+  .alerts { list-style: none; margin: 0; padding: 0; }
+  .alerts li { padding: 6px 0; border-bottom: 1px solid var(--grid); font-size: 13px; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600;
+           border-radius: 4px; padding: 0 6px; margin-right: 6px; border: 1px solid var(--border); }
+  .badge.ok::before { content: "●"; color: var(--good); }
+  .badge.warn::before { content: "▲"; color: var(--warning); }
+  .empty { color: var(--text-muted); font-style: italic; }
+  details summary { cursor: pointer; color: var(--text-secondary); font-size: 12.5px; margin-top: 8px; }
+  footer { margin-top: 40px; font-size: 12px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Smart Internship Match</h1>
+    <p>À quelles offres de stage postuler cette semaine, et quelle compétence travailler ensuite ?</p>
+    <div class="meta" id="meta">Chargement…</div>
+  </header>
+
+  <h2>1 · Efficacité de la recherche</h2>
+  <p class="why">Décision : choisir les 3 à 5 offres à traiter en priorité. Le score pondère chaque compétence demandée et couverte par mon niveau (1–5), avec un a priori qui pénalise les offres trop peu décrites.</p>
+  <div class="tiles" id="tiles-search"></div>
+
+  <div class="card" style="margin-top:12px">
+    <h3>Offres classées par score</h3>
+    <p class="why">Tableau plutôt que graphique : on agit sur une offre précise, il faut son nom, ses manques et le lien.</p>
+    <div class="controls">
+      <label>Score minimum <select id="f-min"><option value="0">tous</option><option value="0.2">≥ 0,20</option><option value="0.4" selected>≥ 0,40 (cible)</option></select></label>
+      <label>Recherche <input id="f-q" type="search" placeholder="titre, entreprise, ville…"></label>
+      <label><input id="f-alt" type="checkbox"> masquer l'alternance</label>
+      <span id="f-count"></span>
+    </div>
+    <div class="tablewrap"><table id="offers"><thead><tr>
+      <th>#</th><th>Score</th><th>Couv.</th><th>Offre</th><th>Lieu</th><th>Compétences</th><th>Base</th>
+    </tr></thead><tbody></tbody></table></div>
+  </div>
+
+  <div class="grid2" style="margin-top:12px">
+    <div class="card">
+      <h3>Distribution des scores</h3>
+      <p class="why">Histogramme : montre si le seuil « cible » 0,40 isole une poignée d'offres ou la moitié du marché.</p>
+      <div class="chart"><canvas id="c-hist" role="img" aria-label="Histogramme des scores de correspondance"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Compétences manquantes les plus demandées</h3>
+      <p class="why">Barres horizontales triées : la plus longue est la prochaine chose à apprendre ou à prouver.</p>
+      <div class="chart"><canvas id="c-gaps" role="img" aria-label="Compétences manquantes par nombre d'offres"></canvas></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>Mes points forts les plus demandés</h3>
+    <p class="why">Nombre d'offres où la compétence est demandée et couverte ; le niveau déclaré est indiqué dans l'étiquette. À mettre en tête de CV.</p>
+    <div class="chart" style="height:220px"><canvas id="c-matched" role="img" aria-label="Compétences couvertes par nombre d'offres"></canvas></div>
+  </div>
+
+  <h2>2 · Santé du pipeline</h2>
+  <p class="why">Décision : faire confiance au classement ou corriger la collecte. Un score n'a de sens que si les données en amont sont complètes et pertinentes.</p>
+  <div class="tiles" id="tiles-health"></div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card">
+      <h3>Offres collectées par semaine</h3>
+      <p class="why">Même unité (offres) pour les deux séries, donc un seul axe : total collecté et offres nouvelles par rapport à la collecte précédente.</p>
+      <div class="chart"><canvas id="c-feed" role="img" aria-label="Offres collectées et nouvelles par collecte"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Contrôles de surveillance par collecte</h3>
+      <p class="why">Une ligne par exécution de <code>monitor.py</code> : ce que le contrôle a détecté.</p>
+      <ul class="alerts" id="alerts"></ul>
+    </div>
+  </div>
+
+  <h2>3 · Résultats des candidatures</h2>
+  <p class="why">Décision : relancer, changer de cible ou continuer. Le suivi est un tableau tenu à la main (local, non publié) ; seuls des agrégats apparaissent ici.</p>
+  <div class="tiles" id="tiles-outcome"></div>
+
+  <footer>
+    Données : <a href="https://www.adzuna.fr">Jobs by Adzuna</a> (API officielle, extraits de 500 caractères). Extraction des compétences : LLM local qwen3:8b via Ollama, relue à la main.
+    Code : <a href="https://github.com/Lodesthard/smart-internship-match">smart-internship-match</a> · <a href="index.html">données brutes</a>.
+  </footer>
+</main>
+
+<script>
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (x, d = 2) => x == null ? "—" : Number(x).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = x => x == null ? "—" : Math.round(x * 100) + " %";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const HIGH = 0.4;
+
+function tile(label, value, sub) {
+  return `<div class="tile"><div class="label">${label}</div><div class="value">${value}</div>${sub ? `<div class="sub">${sub}</div>` : ""}</div>`;
+}
+
+function baseOptions(extra = {}) {
+  Chart.defaults.color = css("--text-secondary");
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  return {
+    responsive: true, maintainAspectRatio: false, animation: false,
+    interaction: { mode: "nearest", intersect: false },
+    plugins: { legend: { display: false }, tooltip: { backgroundColor: css("--surface-1"), titleColor: css("--text-primary"),
+      bodyColor: css("--text-secondary"), borderColor: css("--border"), borderWidth: 1, padding: 8 } },
+    scales: {
+      x: { grid: { color: css("--grid") }, border: { color: css("--border") }, ticks: { color: css("--text-muted") } },
+      y: { grid: { color: css("--grid") }, border: { color: css("--border") }, ticks: { color: css("--text-muted"), precision: 0 }, beginAtZero: true },
+    },
+    ...extra,
+  };
+}
+
+function hbar(id, labels, values, color, tooltipLabel) {
+  new Chart(document.getElementById(id), {
+    type: "bar",
+    data: { labels, datasets: [{ data: values, backgroundColor: color, borderRadius: 4, borderSkipped: "start",
+      barThickness: 14, categoryPercentage: 0.9 }] },
+    options: baseOptions({ indexAxis: "y",
+      plugins: { ...baseOptions().plugins, tooltip: { ...baseOptions().plugins.tooltip, callbacks: { label: tooltipLabel } } },
+      scales: { x: { ...baseOptions().scales.y, title: { display: true, text: "nombre d'offres", color: css("--text-muted") } },
+                y: { grid: { display: false }, border: { color: css("--border") }, ticks: { color: css("--text-secondary") } } } }),
+  });
+}
+
+function renderOffers(offers) {
+  const min = parseFloat(document.getElementById("f-min").value);
+  const q = document.getElementById("f-q").value.trim().toLowerCase();
+  const noAlt = document.getElementById("f-alt").checked;
+  const rows = offers.filter(o => o.score >= min && !(noAlt && o.is_apprenticeship) &&
+    (!q || [o.title, o.company, o.location].join(" ").toLowerCase().includes(q)));
+  document.getElementById("f-count").textContent = `${rows.length} / ${offers.length} offres`;
+  const basisLabel = { "explicit": "compétences du texte", "explicit+title": "texte + titre", "title": "titre seul", "none": "aucune" };
+  document.querySelector("#offers tbody").innerHTML = rows.map((o, i) => `<tr>
+    <td class="num">${i + 1}</td>
+    <td class="num"><span class="scorebar"><i style="width:${Math.min(100, o.score / 0.8 * 100)}%"></i></span>${fmt(o.score)}</td>
+    <td class="num">${pct(o.coverage)}</td>
+    <td>${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.title)}</a>` : esc(o.title)}<br><span class="basis">${esc(o.company || "entreprise non indiquée")}${o.is_apprenticeship ? " · alternance" : ""}${o.date_posted ? " · " + o.date_posted.slice(0, 10) : ""}</span></td>
+    <td>${esc(o.location || "—")}</td>
+    <td>${o.matched.map(s => `<span class="chip m">${esc(s)}</span>`).join("")}${o.gaps.map(s => `<span class="chip g">${esc(s)}</span>`).join("")}</td>
+    <td class="basis">${basisLabel[o.evidence_basis] || "—"}</td>
+  </tr>`).join("") || `<tr><td colspan="7" class="empty">Aucune offre ne passe ces filtres.</td></tr>`;
+}
+
+Promise.all([
+  fetch("data/matches.json").then(r => r.json()),
+  fetch("data/monitoring.json").then(r => r.json()).catch(() => null),
+  fetch("data/outcomes.json").then(r => r.ok ? r.json() : null).catch(() => null),
+]).then(([m, mon, out]) => {
+  const offers = m.offers;
+  const n = m.n_offers;
+  const targets = offers.filter(o => o.score >= HIGH);
+  const latest = mon && mon.snapshots[mon.snapshots.length - 1];
+  document.getElementById("meta").textContent =
+    `Scores calculés le ${m.generated_at.slice(0, 10)} sur ${n} offres` +
+    (latest ? ` · dernière collecte ${latest.fetched_at.slice(0, 10)}` : "");
+
+  // 1. search effectiveness
+  document.getElementById("tiles-search").innerHTML =
+    tile("Offres analysées", n, "stages « informatique », 14 derniers jours") +
+    tile("Offres cibles", targets.length, `score ≥ ${fmt(HIGH)} · ${pct(targets.length / n)} du total`) +
+    tile("Meilleur score", fmt(offers[0]?.score), esc(offers[0]?.title?.slice(0, 48) || "")) +
+    tile("Compétence à travailler", esc(m.top_skill_gaps[0]?.skill || "—"), m.top_skill_gaps[0] ? `manque dans ${m.top_skill_gaps[0].count} offres` : "");
+
+  ["f-min", "f-q", "f-alt"].forEach(id => document.getElementById(id).addEventListener("input", () => renderOffers(offers)));
+  renderOffers(offers);
+
+  const bins = Array.from({ length: 8 }, (_, i) => i / 10);
+  const counts = bins.map(b => offers.filter(o => o.score >= b - 1e-9 && o.score < b + 0.1 - 1e-9).length);
+  counts[0] = offers.filter(o => o.score < 0.1 - 1e-9).length;
+  new Chart(document.getElementById("c-hist"), {
+    type: "bar",
+    data: { labels: bins.map(b => `${fmt(b, 1)}–${fmt(b + 0.1, 1)}`),
+      datasets: [{ data: counts, borderRadius: 4, borderSkipped: "start", categoryPercentage: 0.92, barPercentage: 0.96,
+        backgroundColor: bins.map(b => b >= HIGH - 1e-9 ? css("--series-1") : css("--track")) }] },
+    options: baseOptions({
+      plugins: { ...baseOptions().plugins, tooltip: { ...baseOptions().plugins.tooltip,
+        callbacks: { title: c => `score ${c[0].label}`, label: c => `${c.raw} offre${c.raw > 1 ? "s" : ""}${bins[c.dataIndex] >= HIGH - 1e-9 ? " · cible" : ""}` } } },
+      scales: { ...baseOptions().scales,
+        x: { ...baseOptions().scales.x, grid: { display: false }, title: { display: true, text: "score (bleu = cible ≥ 0,40)", color: css("--text-muted") } },
+        y: { ...baseOptions().scales.y, title: { display: true, text: "offres", color: css("--text-muted") } } } }),
+  });
+
+  hbar("c-gaps", m.top_skill_gaps.map(g => g.skill), m.top_skill_gaps.map(g => g.count), css("--series-2"),
+    c => `manque dans ${c.raw} offre${c.raw > 1 ? "s" : ""}`);
+  hbar("c-matched", m.top_matched_skills.map(s => `${s.skill} (niv. ${s.level}/5)`), m.top_matched_skills.map(s => s.count), css("--series-1"),
+    c => `demandée et couverte dans ${c.raw} offre${c.raw > 1 ? "s" : ""}`);
+
+  // 2. pipeline health
+  const withSkills = m.n_offers_with_explicit_skills ?? offers.filter(o => o.n_explicit_skills).length;
+  document.getElementById("tiles-health").innerHTML =
+    tile("Extraits avec compétence nommée", pct(withSkills / n), `${withSkills}/${n} — l'extrait Adzuna fait 500 caractères`) +
+    tile("Erreurs d'extraction LLM", m.n_extraction_errors ?? 0, "appels Ollama échoués ou JSON invalide") +
+    tile("Titres pertinents (informatique)", latest ? pct(latest.relevance_rate) : "—", latest ? `${latest.n_it_relevant}/${latest.n_offers} à la dernière collecte` : "") +
+    tile("Rémunération mentionnée", m.n_offers_with_compensation, `sur ${n} offres — trop peu pour un graphique`);
+
+  if (mon) {
+    const snaps = mon.snapshots;
+    const lbl = snaps.map(s => s.fetched_at.slice(5, 16).replace("T", " "));
+    new Chart(document.getElementById("c-feed"), {
+      type: "line",
+      data: { labels: lbl, datasets: [
+        { label: "collectées", data: snaps.map(s => s.n_offers), borderColor: css("--series-1"), backgroundColor: css("--series-1"),
+          borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, tension: 0 },
+        { label: "nouvelles", data: snaps.map(s => s.n_new), borderColor: css("--series-2"), backgroundColor: css("--series-2"),
+          borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, tension: 0, spanGaps: false },
+      ] },
+      options: baseOptions({ interaction: { mode: "index", intersect: false },
+        plugins: { ...baseOptions().plugins, legend: { display: true, position: "top", align: "start",
+          labels: { usePointStyle: true, boxWidth: 8, color: css("--text-secondary") } } } }),
+    });
+    document.getElementById("alerts").innerHTML = snaps.slice().reverse().map(s => {
+      const head = `<b>${s.fetched_at.slice(0, 16).replace("T", " ")}</b> · ${s.n_offers} offres, ${s.n_new ?? "—"} nouvelles, ${s.n_new_high_match} nouvelles cibles`;
+      return `<li>${s.alerts.length ? s.alerts.map(a => `<span class="badge warn">${a.code}</span>`).join("") : `<span class="badge ok">OK</span>`}${head}` +
+        (s.alerts.length ? `<br><span class="basis">${s.alerts.map(a => esc(a.msg)).join(" · ")}</span>` : "") + `</li>`;
+    }).join("");
+  }
+
+  // 3. outcomes
+  const o = out || {};
+  const none = !out || !out.n_sent;
+  document.getElementById("tiles-outcome").innerHTML =
+    tile("Candidatures envoyées", o.n_sent ?? 0, none ? "aucune enregistrée pour l'instant" : "") +
+    tile("Taux de réponse", pct(o.response_rate), o.median_days_to_response != null ? `délai médian ${o.median_days_to_response} j` : "") +
+    tile("Relances à faire", o.n_follow_up_due ?? 0, "sans réponse depuis plus de 10 jours") +
+    tile("Candidatures ciblées", pct(o.targeted_share), `part envoyée à des offres de score ≥ ${fmt(HIGH)} — viser la qualité, pas le volume`);
+}).catch(err => { document.getElementById("meta").textContent = "Impossible de charger les données : " + err; });
+</script>
+</body>
+</html>
