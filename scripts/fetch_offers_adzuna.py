@@ -16,6 +16,11 @@ import requests
 
 SEARCH_URL = "https://api.adzuna.com/v1/api/jobs/fr/search/{page}"
 
+# Resolved from the repo root, so a local run from any directory writes to the
+# same file the workflow commits.
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUTPUT_PATH = os.path.join(REPO_ROOT, "data", "offers", "adzuna_offers.json")
+
 APP_ID = os.environ["ADZUNA_APP_ID"].strip()
 APP_KEY = os.environ["ADZUNA_APP_KEY"].strip()
 
@@ -79,11 +84,11 @@ def main():
               if INTERNSHIP_RE.search(r.get("title", "")) or INTERNSHIP_RE.search(r.get("description", ""))]
     print(f"{len(offers)} of those look like internships (stage/stagiaire in title or snippet)")
 
-    os.makedirs("data/offers", exist_ok=True)
-    with open("data/offers/adzuna_offers.json", "w", encoding="utf-8") as f:
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         json.dump({"fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                    "search_params": SEARCH_PARAMS, "offers": offers}, f, indent=2, ensure_ascii=False)
-    print("Wrote data/offers/adzuna_offers.json")
+    print(f"Wrote {OUTPUT_PATH}")
     if offers:
         print("First offer preview:", json.dumps(offers[0], ensure_ascii=False, indent=2)[:800])
 

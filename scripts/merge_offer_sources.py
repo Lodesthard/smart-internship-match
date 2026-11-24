@@ -5,8 +5,11 @@ import json, os, re
 # read merged_offers.json, never a source's raw file, so adding a second
 # source later only means adding one more normalize_* function here.
 
-ADZUNA_PATH = "data/offers/adzuna_offers.json"
-MERGED_PATH = "data/offers/merged_offers.json"
+# Paths are resolved from the repo root (this file's parent's parent), so the
+# script works whatever directory it is launched from.
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ADZUNA_PATH = os.path.join(REPO_ROOT, "data", "offers", "adzuna_offers.json")
+MERGED_PATH = os.path.join(REPO_ROOT, "data", "offers", "merged_offers.json")
 
 APPRENTICESHIP_RE = re.compile(r"\b(alternance|alternant|apprenti|apprentissage)\b", re.IGNORECASE)
 
@@ -49,7 +52,7 @@ def main():
     merged = list({o["id"]: o for o in merged}.values())
     print(f"Merged {len(merged)} Adzuna offers")
 
-    os.makedirs("data/offers", exist_ok=True)
+    os.makedirs(os.path.dirname(MERGED_PATH), exist_ok=True)
     with open(MERGED_PATH, "w", encoding="utf-8") as f:
         json.dump({"offers": merged}, f, indent=2, ensure_ascii=False)
     print(f"Wrote {MERGED_PATH} ({len(merged)} offers) -- gitignored, local only")
