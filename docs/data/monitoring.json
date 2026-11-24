@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-24T22:20:33Z",
+  "generated_at": "2026-11-24T22:22:31Z",
   "thresholds": {
     "min_offers": 30,
     "min_relevance": 0.6,
@@ -92,6 +92,22 @@
         "Stage Informatique : Exploitation de données de flux Supply Chain F/H",
         "Stage Informatique : Exploitation de données de flux Supply Chain F/H",
         "Stage : STAGE - INGENIEUR INFORMATIQUE PHYTON F/H"
+      ],
+      "alerts": []
+    },
+    {
+      "commit": "6f0cd85",
+      "fetched_at": "2026-11-24T22:22:31Z",
+      "n_offers": 94,
+      "n_new": 17,
+      "n_it_relevant": 75,
+      "relevance_rate": 0.798,
+      "n_new_high_match": 4,
+      "new_high_match_titles": [
+        "STAGE - Ingénieur Développement Logiciel - IA Conversationnelle pour analyse de données - F/H",
+        "STAGE - Ingénieure / Ingénieur en Informatique Industrielle / Automatisme - Data Science et Data Management IA",
+        "Stage - Ingénieur Informatique, Conception et Développement Web des Interfaces web de contrôle de satellites – (H/F)",
+        "Stage Data Science – Revenue Management / Prédiction de la demande et optimisation de l'overbooking F/H"
       ],
       "alerts": []
     }
