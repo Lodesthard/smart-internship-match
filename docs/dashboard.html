@@ -236,7 +236,7 @@ const B = window.DASHBOARD_DATA;
 
   // 1. search effectiveness
   document.getElementById("tiles-search").innerHTML =
-    tile("Offres distinctes", n, `${m.n_listings ?? n} annonces, doublons multi-villes fusionnés`) +
+    tile("Offres distinctes", n, `${m.n_listings ?? n} annonces, doublons fusionnés (villes, sites de diffusion)`) +
     tile("Offres cibles", targets.length, `score ≥ ${fmt(HIGH)} · ${pct(targets.length / n)} du total`) +
     tile("Meilleur score", fmt(offers[0]?.score), esc(offers[0]?.title?.slice(0, 48) || "")) +
     tile("Compétence à travailler", esc(m.top_skill_gaps[0]?.skill || "—"), m.top_skill_gaps[0] ? `manque dans ${m.top_skill_gaps[0].count} offres` : "");
