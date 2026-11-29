@@ -4,8 +4,8 @@ Système d'aide à la décision pour ma recherche de stage (TP1, Informatique
 décisionnelle, ENSIM) : collecter des offres réelles, les structurer, les
 comparer à mes compétences, prioriser, puis suivre les résultats.
 
-Le dépôt est **privé** (choix de confidentialité de l'étape 5) : pas de GitHub
-Pages, le tableau de bord s'ouvre en local (`docs/dashboard.html`).
+Tableau de bord : <https://lodesthard.github.io/smart-internship-match/dashboard.html>
+(aussi lisible en local en ouvrant `docs/dashboard.html`).
 
 ## Chaîne de traitement
 
@@ -49,4 +49,4 @@ adzuna_5975735467,3ds,STAGE - Ingénieur informatique ...,2026-11-25,envoyée,,
 format `AAAA-MM-JJ`. `monitor.py` n'en publie que des agrégats (nombre,
 taux de réponse, relances dues, part ciblée).
 
-Le rapport est dans [REPORT.md](REPORT.md).
+Le rapport est rendu séparément, hors du dépôt.

@@ -92,6 +92,21 @@ ALIASES = {
     "c++": "c c++ c#",
     "c#": "c c++ c#",
     "phyton": "python",
+    "docker": "conteneurs docker",
+    "kubernetes": "conteneurs docker",
+    "spring": "java",
+    "spring boot": "java",
+    "unity 3d": "unity",
+    "android": "kotlin",
+    "agile": "agile scrum",
+    "scrum": "agile scrum",
+    "methodes agiles": "agile scrum",
+    "english": "anglais",
+    "ux": "ihm ux",
+    "ui": "ihm ux",
+    "ux ui": "ihm ux",
+    "ui ux": "ihm ux",
+    "ihm": "ihm ux",
 }
 
 # Title keyword table: (regex on the normalized title, canonical tag).
@@ -116,6 +131,11 @@ TITLE_TAGS = [
     (r"\b(ci ?cd|integration continue)\b", "GitHub Actions"),   # CI/CD -> the profile row holding that evidence
     (r"\b(docker|kubernetes|conteneurisation|conteneurs?)\b", "Conteneurs (Docker)"),
     (r"\b(ingenierie|ingenieur) (des )?systemes?\b", "Ingénierie système"),
+    # CV-driven rows (IHM track, VR project, Android app, team projects):
+    (r"\b(ux|ui|ihm|interfaces? (utilisateurs?|homme machine)|ergonomie|design d.information)\b", "IHM / UX"),
+    (r"\b(realite virtuelle|realite augmentee|vr|xr|unity)\b", "Unity"),
+    (r"\b(android|kotlin|mobile)\b", "Kotlin"),
+    (r"\b(scrum|agile)\b", "Agile / Scrum"),
     (r"\b(informatiques?|it|si|systemes? d.information|numeriques?|digital(e|es)?|digitalisation)\b", "Informatique"),
 ]
 

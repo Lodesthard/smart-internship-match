@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-24T22:22:31Z",
+  "generated_at": "2026-11-29T16:26:14Z",
   "thresholds": {
     "min_offers": 30,
     "min_relevance": 0.6,
@@ -12,9 +12,9 @@
       "fetched_at": "2026-11-03T14:10:01Z",
       "n_offers": 138,
       "n_new": null,
-      "n_it_relevant": 115,
-      "relevance_rate": 0.833,
-      "n_new_high_match": 22,
+      "n_it_relevant": 116,
+      "relevance_rate": 0.841,
+      "n_new_high_match": 33,
       "new_high_match_titles": [
         "Stage - Développement outils Informatique, Bases de données et Bureautique - H/F",
         "Stage Informatique : Data Enginner F/H",
@@ -29,8 +29,8 @@
       "fetched_at": "2026-11-03T14:11:43Z",
       "n_offers": 138,
       "n_new": 0,
-      "n_it_relevant": 115,
-      "relevance_rate": 0.833,
+      "n_it_relevant": 116,
+      "relevance_rate": 0.841,
       "n_new_high_match": 0,
       "new_high_match_titles": [],
       "alerts": [
@@ -49,9 +49,9 @@
       "fetched_at": "2026-11-09T16:57:16Z",
       "n_offers": 116,
       "n_new": 70,
-      "n_it_relevant": 91,
-      "relevance_rate": 0.784,
-      "n_new_high_match": 16,
+      "n_it_relevant": 92,
+      "relevance_rate": 0.793,
+      "n_new_high_match": 20,
       "new_high_match_titles": [
         "Stage - Informatique / Data Scientist- F/H (Stage)",
         "STAGE – Ingénieur informatique quantique | Traitement de données spatiales – F/H",
@@ -66,15 +66,15 @@
       "fetched_at": "2026-11-16T16:35:11Z",
       "n_offers": 116,
       "n_new": 92,
-      "n_it_relevant": 99,
-      "relevance_rate": 0.853,
-      "n_new_high_match": 19,
+      "n_it_relevant": 100,
+      "relevance_rate": 0.862,
+      "n_new_high_match": 23,
       "new_high_match_titles": [
-        "Stage : Stage – Développement et Amélioration de Projets Informatique & Power BI (H/F) Ingénieur·e Informati F/H",
-        "Stage - Dveloppement et Amlioration de Projets Informatique & Power BI (H/F) Ingnieure Informati F/H",
+        "STAGE - Ingénieure / Ingénieur en Informatique Industrielle / Automatisme - Data Science et Data Management IA",
         "STAGE - INGENIEUR INFORMATIQUE PHYTON F/H",
         "Stage - Ingénieur(e) d'étude développeur - Liaison de données tactiques - Logiciel d’extraction de trames LDT - Défense & Sécurité - Aix en Provence",
-        "Stage - Ingénieur(e) d'étude développeur - Liaison de données tactiques - Passerelle d'interconnexion de simulateurs - Défense & Sécurité - Aix en Provence"
+        "Stage - Ingénieur(e) d'étude développeur - Liaison de données tactiques - Passerelle d'interconnexion de simulateurs - Défense & Sécurité - Aix en Provence",
+        "Stage Informatique : Data Enginner F/H"
       ],
       "alerts": []
     },
@@ -83,9 +83,9 @@
       "fetched_at": "2026-11-23T18:50:14Z",
       "n_offers": 89,
       "n_new": 50,
-      "n_it_relevant": 72,
-      "relevance_rate": 0.809,
-      "n_new_high_match": 10,
+      "n_it_relevant": 74,
+      "relevance_rate": 0.831,
+      "n_new_high_match": 12,
       "new_high_match_titles": [
         "Stage Informatique : Exploitation de données de flux Supply Chain F/H",
         "Stage Informatique : Exploitation de données de flux Supply Chain F/H",
@@ -100,14 +100,15 @@
       "fetched_at": "2026-11-24T22:22:31Z",
       "n_offers": 94,
       "n_new": 17,
-      "n_it_relevant": 75,
-      "relevance_rate": 0.798,
-      "n_new_high_match": 4,
+      "n_it_relevant": 77,
+      "relevance_rate": 0.819,
+      "n_new_high_match": 7,
       "new_high_match_titles": [
         "STAGE - Ingénieur Développement Logiciel - IA Conversationnelle pour analyse de données - F/H",
         "STAGE - Ingénieure / Ingénieur en Informatique Industrielle / Automatisme - Data Science et Data Management IA",
-        "Stage - Ingénieur Informatique, Conception et Développement Web des Interfaces web de contrôle de satellites – (H/F)",
-        "Stage Data Science – Revenue Management / Prédiction de la demande et optimisation de l'overbooking F/H"
+        "STAGE - Ingénieur développement logiciel Java / Java Swing - F/H",
+        "STAGE - Ingénieur Développement Logiciel - IA Conv H/F (Stage)",
+        "Stage - Ingénieur Informatique, Conception et Développement Web des Interfaces web de contrôle de satellites – (H/F)"
       ],
       "alerts": []
     }
