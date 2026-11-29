@@ -88,9 +88,10 @@ ALIASES = {
     "reseau": "infrastructure cloud",
     "cybersecurity": "cybersecurite",
     "securite informatique": "cybersecurite",
-    "c": "c c++ c#",
-    "c++": "c c++ c#",
-    "c#": "c c++ c#",
+    # C, C++ and C# stay separate: one "C / C++ / C#" row let my C# evidence
+    # cover offers that explicitly require C++ (and drafts then claimed C++).
+    "c sharp": "c#",
+    "dotnet": "c#",
     "phyton": "python",
     "docker": "conteneurs docker",
     "kubernetes": "conteneurs docker",
@@ -120,7 +121,8 @@ TITLE_TAGS = [
     (r"\bpower ?bi\b", "Power BI"),
     (r"\bjava\b(?! ?script)", "Java"),
     (r"\b(javascript|react|angular|vue ?js|node ?js|typescript)\b", "JavaScript"),
-    (r"\b(c\+\+|c#|\.net)", "C / C++ / C#"),
+    (r"\bc\+\+", "C++"),
+    (r"(\bc#|\.net\b)", "C#"),
     (r"\b(data|donnees|big data|bi|business intelligence|reporting|tableaux? de bord|dashboard)\b", "Data / BI"),
     (r"\b(developpe(ur|ment)|software|logiciel(le)?s?|full ?stack|back ?end|front ?end|web|applicati(f|on|ons))\b", "Développement logiciel"),
     (r"\b(ia|ai|intelligence artificielle|artificial intelligence|machine learning|deep learning|llm|ia generative|vision)\b", "IA / Machine learning"),
@@ -257,30 +259,65 @@ def main():
     # de flux" appeared 4 times on 2026-11-23). Counted separately they inflate
     # "offres cibles" and crowd the top of the ranking, so collapse on
     # normalized title + company, keeping every location and id.
-    def dedupe_key(r):
+    squash = lambda s: re.sub(r"[^bcdfghjklmnpqrstvwxz0-9]+", "", s)
+
+    def title_key(r):
         # normalize() already turned ":" and "()" into spaces. Strip the
-        # "Stage :" prefixes and "(Stage)" suffix Adzuna adds inconsistently,
-        # drop legal suffixes ("THALES" vs "THALES SA"), then keep consonants
-        # only: some listings arrive with accented letters deleted
-        # ("Dveloppement" next to "Développement"), and vowels are where that
-        # damage lands.
+        # "Stage :" prefixes and "(Stage)" suffix Adzuna adds inconsistently
+        # and the gender markers ("F/H", "H/F/X"), then keep consonants only:
+        # some listings arrive with accented letters deleted ("Dveloppement"
+        # next to "Développement"), and vowels are where that damage lands.
         t = re.sub(r"^((offre de )?stage\s+)+", "", normalize(r["title"]))
-        t = re.sub(r"(\s+stage)+$", "", t)
-        c = re.sub(r"\s+(sa|sas|inc|group|groupe)$", "", normalize(r.get("company") or ""))
-        squash = lambda s: re.sub(r"[^bcdfghjklmnpqrstvwxz0-9]+", "", s)
-        return (squash(t), squash(c))
-    collapsed = {}
-    for r in sorted(results, key=lambda r: (-r["score"], -r["n_explicit_skills"])):
-        k = dedupe_key(r)
-        if k in collapsed:
-            keep = collapsed[k]
-            keep["duplicate_ids"].append(r["id"])
-            if r.get("location") and r["location"] not in keep["locations"]:
-                keep["locations"].append(r["location"])
+        t = re.sub(r"\b[hfmx]( [hfmx]){1,2}\b", " ", t)
+        t = re.sub(r"(\s+stage)+\s*$", "", t.strip())
+        return squash(t)
+
+    # Job boards repost employers' offers under their own name: on
+    # 2026-11-29, 18 of 98 listings were "Forums Talents Handicap". Such a
+    # listing can match any employer; otherwise compare the first word of the
+    # company only ("Fnac Darty - Siège", "FNAC DARTY PARTICIPATIONS ET
+    # SERVICES" and "Fnac Darty" are one employer; same for "THALES SA").
+    AGGREGATORS = {"forums talents handicap", "direct emploi", "france travail"}
+
+    def company_key(r):
+        c = normalize(r.get("company") or "")
+        return None if c in AGGREGATORS else squash(c.split(" ")[0] if c else "")
+
+    # The THALES SA feed cuts titles at 50 characters and appends
+    # " H/F (Stage)" ("... Logiciel - IA Conv H/F (Stage)" vs Thales's own
+    # "... IA Conversationnelle pour analyse de données - F/H"). Only such a
+    # visibly truncated title may match by prefix: a general prefix rule
+    # merged "Ingénieur informatique" into "Ingénieur informatique embarqué".
+    TRUNCATED = re.compile(r"^.{50} H/F \(Stage\)$")
+
+    def same_title(a, b):
+        (ka, ta), (kb, tb) = sorted((a, b), key=lambda x: len(x[0]))
+        return ka == kb or (bool(TRUNCATED.match(ta)) and kb.startswith(ka))
+
+    # The listing kept for a group is the one with the most explicit skills,
+    # then the best score: a repost whose snippet names skills reveals gaps
+    # that a title-only repost hides, so the higher title-only score must not
+    # win (Fnac Darty "protection des données": 0.40 on the title alone, 0.20
+    # once its snippet's RGPD / AI Act requirements count).
+    groups = []
+    for r in sorted(results, key=lambda r: (-r["n_explicit_skills"], -r["score"])):
+        t, c = (title_key(r), r["title"]), company_key(r)
+        for g in groups:
+            if same_title(t, g["_title"]) and (c is None or g["_company"] is None or c == g["_company"]):
+                g["duplicate_ids"].append(r["id"])
+                if r.get("location") and r["location"] not in g["locations"]:
+                    g["locations"].append(r["location"])
+                if g["_company"] is None and c is not None:
+                    # first non-aggregator listing: show the real employer
+                    g["_company"], g["company"] = c, r["company"]
+                break
         else:
-            collapsed[k] = {**r, "duplicate_ids": [], "locations": [r["location"]] if r.get("location") else []}
-    print(f"Collapsed {len(results) - len(collapsed)} duplicate listings ({len(results)} -> {len(collapsed)} offers)")
-    results = list(collapsed.values())
+            groups.append({**r, "duplicate_ids": [], "locations": [r["location"]] if r.get("location") else [],
+                           "_title": t, "_company": c})
+    for g in groups:
+        del g["_title"], g["_company"]
+    print(f"Collapsed {len(results) - len(groups)} duplicate listings ({len(results)} -> {len(groups)} offers)")
+    results = groups
 
     results.sort(key=lambda r: r["score"], reverse=True)
     for r in results:
