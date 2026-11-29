@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T16:26:14Z",
+  "generated_at": "2026-11-29T16:35:03Z",
   "thresholds": {
     "min_offers": 30,
     "min_relevance": 0.6,
@@ -109,6 +109,23 @@
         "STAGE - Ingénieur développement logiciel Java / Java Swing - F/H",
         "STAGE - Ingénieur Développement Logiciel - IA Conv H/F (Stage)",
         "Stage - Ingénieur Informatique, Conception et Développement Web des Interfaces web de contrôle de satellites – (H/F)"
+      ],
+      "alerts": []
+    },
+    {
+      "commit": "0d06459",
+      "fetched_at": "2026-11-29T16:35:03Z",
+      "n_offers": 98,
+      "n_new": 69,
+      "n_it_relevant": 82,
+      "relevance_rate": 0.837,
+      "n_new_high_match": 23,
+      "new_high_match_titles": [
+        "STAGE - Ingénieur Développement Logiciel - IA Conversationnelle pour analyse de données - F/H",
+        "Stage - Ingénieur(e) d'étude développeur - Liaison de données tactiques - Logiciel d’extraction de trames LDT - Défense & Sécurité - Aix en Provence",
+        "Stage - Ingénieur(e) d'étude développeur - Liaison de données tactiques - Passerelle d'interconnexion de simulateurs - Défense & Sécurité - Aix en Provence",
+        "STAGE - Ingénieure / Ingénieur en Informatique et Data appliqué à la Maintenance Prédictive",
+        "Stage Développement Java/Angular - Belfort"
       ],
       "alerts": []
     }
