@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T17:06:00Z",
+  "generated_at": "2026-11-30T19:48:12Z",
   "thresholds": {
     "min_offers": 30,
     "min_relevance": 0.6,
@@ -126,6 +126,21 @@
         "Stage - Ingénieur(e) d'étude développeur - Liaison de données tactiques - Passerelle d'interconnexion de simulateurs - Défense & Sécurité - Aix en Provence",
         "STAGE - Ingénieure / Ingénieur en Informatique et Data appliqué à la Maintenance Prédictive",
         "Stage Développement Java/Angular - Belfort"
+      ],
+      "alerts": []
+    },
+    {
+      "commit": "957d4a5",
+      "fetched_at": "2026-11-30T19:48:11Z",
+      "n_offers": 97,
+      "n_new": 5,
+      "n_it_relevant": 82,
+      "relevance_rate": 0.845,
+      "n_new_high_match": 3,
+      "new_high_match_titles": [
+        "STAGE - Ingénieure / Ingénieur en Informatique et Data appliqué à la Maintenance Prédictive",
+        "Ingénieur(e) IA : Schémas & Jumeau Numérique H/F (Stage)",
+        "STAGE - Ingénieur.e Développement - Amélioration d'agent IA (F/H)"
       ],
       "alerts": []
     }
