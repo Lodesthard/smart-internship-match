@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T19:48:12Z",
+  "generated_at": "2026-12-07T20:20:10Z",
   "thresholds": {
     "min_offers": 30,
     "min_relevance": 0.6,
@@ -141,6 +141,23 @@
         "STAGE - Ingénieure / Ingénieur en Informatique et Data appliqué à la Maintenance Prédictive",
         "Ingénieur(e) IA : Schémas & Jumeau Numérique H/F (Stage)",
         "STAGE - Ingénieur.e Développement - Amélioration d'agent IA (F/H)"
+      ],
+      "alerts": []
+    },
+    {
+      "commit": "182c340",
+      "fetched_at": "2026-12-07T20:20:09Z",
+      "n_offers": 139,
+      "n_new": 86,
+      "n_it_relevant": 118,
+      "relevance_rate": 0.849,
+      "n_new_high_match": 21,
+      "new_high_match_titles": [
+        "Stage : Stage Informatique Exploitation de Données de Flux Supply Chain H/F",
+        "Stage : Stage - Ingénieur(e) d'étude développeur - Liaison de données tactiques - Logiciel d’extraction de trames LDT - Défense & Sécurité - Aix en Provence",
+        "Stage : Stage Ingénieur Informatique & Data Excellence H/F",
+        "Stage : Stage - Développeur/euse Java augmenté/e par l'IA - Business Line Développement Régional - Annecy",
+        "Stage : Stage - Développement Informatique - Qualification et Optimisation de Code Java avec Sonarqube H/F"
       ],
       "alerts": []
     }
