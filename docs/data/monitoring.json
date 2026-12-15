@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T20:20:10Z",
+  "generated_at": "2026-12-15T02:57:28Z",
   "thresholds": {
     "min_offers": 30,
     "min_relevance": 0.6,
@@ -158,6 +158,23 @@
         "Stage : Stage Ingénieur Informatique & Data Excellence H/F",
         "Stage : Stage - Développeur/euse Java augmenté/e par l'IA - Business Line Développement Régional - Annecy",
         "Stage : Stage - Développement Informatique - Qualification et Optimisation de Code Java avec Sonarqube H/F"
+      ],
+      "alerts": []
+    },
+    {
+      "commit": "7d9b582",
+      "fetched_at": "2026-12-15T02:57:27Z",
+      "n_offers": 148,
+      "n_new": 86,
+      "n_it_relevant": 128,
+      "relevance_rate": 0.865,
+      "n_new_high_match": 31,
+      "new_high_match_titles": [
+        "STAGE - Ingénieur Développement Logiciel - IA Conversationnelle pour analyse de données - F/H",
+        "STAGE - Ingénieure / Ingénieur en Informatique Industrielle / Automatisme - Data Science et Data Management IA",
+        "Stage - Ingénieur Développement informatique et gestion des données F/H",
+        "Stage - Ingénieur Développement informatique et gestion des données F/H",
+        "Stage - Ingénieur Développement Informatique et Gestion des Données H/F"
       ],
       "alerts": []
     }
