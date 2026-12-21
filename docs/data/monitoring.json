@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T02:57:28Z",
+  "generated_at": "2026-12-21T16:25:14Z",
   "thresholds": {
     "min_offers": 30,
     "min_relevance": 0.6,
@@ -175,6 +175,23 @@
         "Stage - Ingénieur Développement informatique et gestion des données F/H",
         "Stage - Ingénieur Développement informatique et gestion des données F/H",
         "Stage - Ingénieur Développement Informatique et Gestion des Données H/F"
+      ],
+      "alerts": []
+    },
+    {
+      "commit": "1d10b1a",
+      "fetched_at": "2026-12-21T16:25:14Z",
+      "n_offers": 87,
+      "n_new": 56,
+      "n_it_relevant": 76,
+      "relevance_rate": 0.874,
+      "n_new_high_match": 11,
+      "new_high_match_titles": [
+        "Stage : STAGE - Ingénieure / Ingénieur en Informatique Industrielle / Automatisme - Data Science et Data Management IA",
+        "Stage : Stage - Ingénieur Développement Informatique et Gestion des Données H/F",
+        "STAGE - Ingénieure / Ingénieur en Informatique et Data appliqué à la Maintenance Prédictive",
+        "Stage Informatique : Data Enginner F/H",
+        "Stage : Stage 2027 - Stage Ingénieur en développement et industrialisation de solutions basées sur l'IA pour répondre aux besoins AIT (H/F)"
       ],
       "alerts": []
     }
